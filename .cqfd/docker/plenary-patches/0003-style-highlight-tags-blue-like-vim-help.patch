@@ -1,0 +1,51 @@
+From 9943e3adc4ed5bdd013ff80e3ffa26d730d8169c Mon Sep 17 00:00:00 2001
+From: Anakin Childerhose <anakin@childerhose.ca>
+Date: Fri, 25 Sep 2026 20:07:57 -0400
+Subject: [PATCH] style: highlight |tags| blue like vim help
+
+---
+ lua/plenary/busted.lua | 11 +++++++++--
+ 1 file changed, 9 insertions(+), 2 deletions(-)
+
+diff --git a/lua/plenary/busted.lua b/lua/plenary/busted.lua
+index 1fad6a6..9bc100f 100644
+--- a/lua/plenary/busted.lua
++++ b/lua/plenary/busted.lua
+@@ -87,6 +87,7 @@ local color_table = {
+   yellow = 33,
+   green = 32,
+   red = 31,
++  blue = 34,
+ }
+ 
+ local color_string = function(color, str)
+@@ -101,6 +102,12 @@ local SUCCESS = color_string("green", "SUCCESS")
+ local FAIL = color_string("red", "FAILURE")
+ local PENDING = color_string("yellow", "PENDING")
+ 
++local highlight_tags = function(str)
++  return (str:gsub("|[^|%s]+|", function(tag)
++    return color_string("blue", tag)
++  end))
++end
++
+ local HEADER = string.rep("=", 40)
+ 
+ mod.format_results = function(res)
+@@ -188,11 +195,11 @@ mod.it = function(desc, func)
+     to_insert = results.fail
+     test_result.msg = msg
+ 
+-    print(FAIL, table.concat(test_result.descriptions, " "))
++    print(FAIL, highlight_tags(table.concat(test_result.descriptions, " ")))
+     print(indent(msg, 12))
+   else
+     to_insert = results.pass
+-    print(SUCCESS, table.concat(test_result.descriptions, " "))
++    print(SUCCESS, highlight_tags(table.concat(test_result.descriptions, " ")))
+   end
+ 
+   table.insert(to_insert, test_result)
+-- 
+2.55.0
+

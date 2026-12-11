@@ -1,0 +1,43 @@
+From cce87c9ea1313375c31ad453955b5311aeaa2001 Mon Sep 17 00:00:00 2001
+From: Anakin Childerhose <anakin@childerhose.ca>
+Date: Fri, 25 Sep 2026 21:22:02 -0400
+Subject: [PATCH] style: highlight `code` green
+
+---
+ lua/plenary/busted.lua | 10 ++++++++--
+ 1 file changed, 8 insertions(+), 2 deletions(-)
+
+diff --git a/lua/plenary/busted.lua b/lua/plenary/busted.lua
+index 9bc100f..cfe3b29 100644
+--- a/lua/plenary/busted.lua
++++ b/lua/plenary/busted.lua
+@@ -108,6 +108,12 @@ local highlight_tags = function(str)
+   end))
+ end
+ 
++local highlight_code = function(str)
++  return (str:gsub("`[^`]+`", function(code)
++    return color_string("green", code)
++  end))
++end
++
+ local HEADER = string.rep("=", 40)
+ 
+ mod.format_results = function(res)
+@@ -195,11 +201,11 @@ mod.it = function(desc, func)
+     to_insert = results.fail
+     test_result.msg = msg
+ 
+-    print(FAIL, highlight_tags(table.concat(test_result.descriptions, " ")))
++    print(FAIL, highlight_code(highlight_tags(table.concat(test_result.descriptions, " "))))
+     print(indent(msg, 12))
+   else
+     to_insert = results.pass
+-    print(SUCCESS, highlight_tags(table.concat(test_result.descriptions, " ")))
++    print(SUCCESS, highlight_code(highlight_tags(table.concat(test_result.descriptions, " "))))
+   end
+ 
+   table.insert(to_insert, test_result)
+-- 
+2.55.0
+
