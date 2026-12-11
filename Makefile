@@ -7,5 +7,7 @@ cqfd:
 .PHONY: test tests
 test tests:
 	@cog check --from-latest-tag
-	@-./scripts/run_tests
-	@./scripts/print_cloc
+	@nvim \
+		--headless \
+		-u tests/minimal_init.lua \
+		-c "PlenaryBustedDirectory tests/ { minimal_init = 'tests/minimal_init.lua' }"
