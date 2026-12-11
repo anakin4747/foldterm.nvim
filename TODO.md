@@ -15,7 +15,6 @@ to support this
 
 ---
 
-foldterm sets foldexpr in :terminal
 foldterm folds on custom PS1 prompt
 foldterm folds on root PS1 prompt
 foldterm folds on default docker prompt
