@@ -10,12 +10,21 @@ describe("foldterm", function()
     before_each(function()
         buf = vim.api.nvim_create_buf(false, true)
         vim.api.nvim_set_current_buf(buf)
-        chan = vim.api.nvim_open_term(buf, {})
+        chan = vim.fn.termopen({ "bash", "--noprofile", "--norc" }, {
+            on_exit = function() end,
+        })
+        assert(vim.wait(1000, function()
+            local lines = vim.api.nvim_buf_get_lines(buf, 0, -1, false)
+            for _, line in ipairs(lines) do
+                if line ~= "" then return true end
+            end
+            return false
+        end))
     end)
 
     after_each(function()
         if chan then
-            pcall(vim.fn.chanclose, chan)
+            pcall(vim.fn.jobstop, chan)
         end
         if buf and vim.api.nvim_buf_is_valid(buf) then
             vim.api.nvim_buf_delete(buf, { force = true })
@@ -30,13 +39,12 @@ describe("foldterm", function()
     end)
 
     it("folds on default PS1 prompt", function()
-        vim.api.nvim_chan_send(chan, table.concat({
-            "sh-5.3$ printf '\\n\\n\\n'",
-            "",
-            "",
-            "",
-            "sh-5.3$ ",
-        }, "\r\n"))
+        vim.api.nvim_chan_send(chan, "printf '\\n\\n\\n'\n")
+
+        assert(vim.wait(1000, function()
+            local lines = vim.api.nvim_buf_get_lines(buf, 0, -1, false)
+            return #lines >= 5 and lines[5] ~= ""
+        end))
 
         assert.is.equal(0, vim.fn.foldlevel(1))
         assert.is.equal(1, vim.fn.foldlevel(2))
