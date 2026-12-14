@@ -1,0 +1,25 @@
+From 712e659c8d22657c1c2da17c61be92f0e70d9287 Mon Sep 17 00:00:00 2001
+From: Anakin Childerhose <anakin@childerhose.ca>
+Date: Sun, 13 Dec 2026 16:43:59 -0500
+Subject: [PATCH] feat(terminal): enable folding in the :terminal emulator
+
+---
+ src/nvim/fold.c | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/src/nvim/fold.c b/src/nvim/fold.c
+index cb13f4de82..6e46fec601 100644
+--- a/src/nvim/fold.c
++++ b/src/nvim/fold.c
+@@ -150,7 +150,7 @@ void copyFoldingState(win_T *wp_from, win_T *wp_to)
+ /// false, operations/motions act as if all folds were open.
+ int hasAnyFolding(win_T *win)
+ {
+-  return !win->w_buffer->terminal && win->w_p_fen && !mc_replaying()
++  return win->w_p_fen && !mc_replaying()
+          && (!foldmethodIsManual(win) || !GA_EMPTY(&win->w_folds));
+ }
+ 
+-- 
+2.56.1
+
