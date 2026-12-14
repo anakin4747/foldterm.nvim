@@ -15,7 +15,7 @@ to support this
 
 ---
 
-foldterm folds on custom PS1 prompt
+foldterm folds on default PS1 prompt
 foldterm folds on root PS1 prompt
 foldterm folds on default docker prompt
 foldterm folds on default ... prompt
@@ -23,3 +23,7 @@ foldterm folds in bash
 foldterm folds in sh
 foldterm folds in zsh
 foldterm folds in ...
+
+---
+
+`set statuscolumn=%{foldlevel(v:lnum)}\ `
