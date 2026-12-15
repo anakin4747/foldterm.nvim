@@ -62,6 +62,23 @@ local function assert_folds_around_prompt(buf, chan, ps1)
     assert.is.equal(0, vim.fn.foldlevel(new_prompt_lnum))
 end
 
+local function make_foldable_term()
+    local buf, chan = start_term_with_ps1("$ ")
+    local before = vim.api.nvim_buf_get_lines(buf, 0, -1, false)
+    local _, prompt_lnum = last_nonempty(before)
+
+    vim.api.nvim_chan_send(chan, "printf '\\n\\n\\n'\n")
+
+    wait_for_lines(buf, function(lines)
+        local line, idx = last_nonempty(lines)
+        return idx > prompt_lnum and line == "$ "
+    end)
+
+    local folded_lnum = prompt_lnum + 1
+    assert.is.equal(1, vim.fn.foldlevel(folded_lnum))
+    return buf, chan, folded_lnum
+end
+
 describe("foldterm", function()
     it("sets foldexpr in :terminal", function()
         local buf = vim.api.nvim_create_buf(false, true)
@@ -82,6 +99,44 @@ describe("foldterm", function()
         if vim.api.nvim_buf_is_valid(buf) then
             vim.api.nvim_buf_delete(buf, { force = true })
         end
+    end)
+
+    it("opens folds on TermOpen", function()
+        local buf, chan, folded_lnum = make_foldable_term()
+        local ok, err = pcall(function()
+            vim.cmd("normal! zM")
+            assert.are_not.equal(-1, vim.fn.foldclosed(folded_lnum))
+
+            vim.api.nvim_exec_autocmds("TermOpen", { buffer = buf })
+
+            assert.are.equal(-1, vim.fn.foldclosed(folded_lnum))
+        end)
+
+        pcall(vim.fn.jobstop, chan)
+        if vim.api.nvim_buf_is_valid(buf) then
+            vim.api.nvim_buf_delete(buf, { force = true })
+        end
+
+        assert(ok, err)
+    end)
+
+    it("opens folds on TermEnter", function()
+        local buf, chan, folded_lnum = make_foldable_term()
+        local ok, err = pcall(function()
+            vim.cmd("normal! zM")
+            assert.are_not.equal(-1, vim.fn.foldclosed(folded_lnum))
+
+            vim.api.nvim_exec_autocmds("TermEnter", { buffer = buf })
+
+            assert.are.equal(-1, vim.fn.foldclosed(folded_lnum))
+        end)
+
+        pcall(vim.fn.jobstop, chan)
+        if vim.api.nvim_buf_is_valid(buf) then
+            vim.api.nvim_buf_delete(buf, { force = true })
+        end
+
+        assert(ok, err)
     end)
 
     local prompts = {
