@@ -1,54 +1,116 @@
 local describe = require("plenary.busted").describe
 local it = require("plenary.busted").it
-local before_each = require("plenary.busted").before_each
-local after_each = require("plenary.busted").after_each
+
+local function wait_for_lines(buf, predicate, timeout)
+    local ok = vim.wait(timeout or 1000, function()
+        local lines = vim.api.nvim_buf_get_lines(buf, 0, -1, false)
+        return predicate(lines)
+    end)
+    assert(ok, "timeout waiting for terminal output")
+    return vim.api.nvim_buf_get_lines(buf, 0, -1, false)
+end
+
+local function last_nonempty(lines)
+    for i = #lines, 1, -1 do
+        if lines[i] ~= "" then
+            return lines[i], i
+        end
+    end
+    return nil, 0
+end
+
+local function start_term_with_ps1(ps1)
+    local buf = vim.api.nvim_create_buf(false, true)
+    vim.api.nvim_set_current_buf(buf)
+
+    local chan = vim.fn.termopen({ "bash", "--noprofile", "--norc" }, {
+        env = { PROMPT_COMMAND = "" },
+        on_exit = function() end,
+    })
+
+    wait_for_lines(buf, function(lines)
+        return last_nonempty(lines) ~= nil
+    end)
+
+    vim.api.nvim_chan_send(chan, "export PS1='" .. ps1 .. "'\n")
+
+    wait_for_lines(buf, function(lines)
+        local line = last_nonempty(lines)
+        return line == ps1
+    end)
+
+    return buf, chan
+end
+
+local function assert_folds_around_prompt(buf, chan, ps1)
+    local before = vim.api.nvim_buf_get_lines(buf, 0, -1, false)
+    local _, prompt_lnum = last_nonempty(before)
+
+    vim.api.nvim_chan_send(chan, "printf '\\n\\n\\n'\n")
+
+    wait_for_lines(buf, function(lines)
+        local line, idx = last_nonempty(lines)
+        return idx > prompt_lnum and line == ps1
+    end)
+
+    local after = vim.api.nvim_buf_get_lines(buf, 0, -1, false)
+    local _, new_prompt_lnum = last_nonempty(after)
+
+    assert.is.equal(0, vim.fn.foldlevel(prompt_lnum))
+    assert.is.equal(1, vim.fn.foldlevel(prompt_lnum + 1))
+    assert.is.equal(1, vim.fn.foldlevel(new_prompt_lnum - 1))
+    assert.is.equal(0, vim.fn.foldlevel(new_prompt_lnum))
+end
 
 describe("foldterm", function()
-    local buf
-    local chan
-
-    before_each(function()
-        buf = vim.api.nvim_create_buf(false, true)
+    it("sets foldexpr in :terminal", function()
+        local buf = vim.api.nvim_create_buf(false, true)
         vim.api.nvim_set_current_buf(buf)
-        chan = vim.fn.termopen({ "bash", "--noprofile", "--norc" }, {
+        local chan = vim.fn.termopen({ "bash", "--noprofile", "--norc" }, {
+            env = { PROMPT_COMMAND = "" },
             on_exit = function() end,
         })
-        assert(vim.wait(1000, function()
-            local lines = vim.api.nvim_buf_get_lines(buf, 0, -1, false)
-            for _, line in ipairs(lines) do
-                if line ~= "" then return true end
-            end
-            return false
-        end))
-    end)
 
-    after_each(function()
-        if chan then
-            pcall(vim.fn.jobstop, chan)
-        end
-        if buf and vim.api.nvim_buf_is_valid(buf) then
-            vim.api.nvim_buf_delete(buf, { force = true })
-        end
-        chan = nil
-        buf = nil
-    end)
+        wait_for_lines(buf, function(lines)
+            return last_nonempty(lines) ~= nil
+        end)
 
-    it("sets foldexpr in :terminal", function()
         assert.is.equal(vim.bo[buf].buftype, "terminal")
         assert.is.not_equal(vim.api.nvim_get_option_value("foldexpr", { scope = "local" }), "0")
+
+        pcall(vim.fn.jobstop, chan)
+        if vim.api.nvim_buf_is_valid(buf) then
+            vim.api.nvim_buf_delete(buf, { force = true })
+        end
     end)
 
-    it("folds on default PS1 prompt", function()
-        vim.api.nvim_chan_send(chan, "printf '\\n\\n\\n'\n")
+    local prompts = {
+        { name = "default bash prompt", ps1 = "$ " },
+        { name = "root prompt", ps1 = "# " },
+        { name = "docker prompt", ps1 = "root@b0c1d2e3f4a5:/# " },
+        { name = "podman prompt", ps1 = "root@f1e2d3c4b5a6:/workdir# " },
+        { name = "bash user@host prompt", ps1 = "user@host:~$ " },
+        { name = "sh prompt", ps1 = "sh-5.2$ " },
+        { name = "busybox sh root prompt", ps1 = "sh-5.1# " },
+        { name = "zsh prompt", ps1 = "host% " },
+        { name = "zsh root prompt", ps1 = "host# " },
+        { name = "zsh-grml prompt", ps1 = "user@host% " },
+        { name = "my typical prompt 1", ps1 = "main 14:31 $ " },
+        { name = "my typical prompt 2", ps1 = "master 12:21 $ " },
+        { name = "my typical prompt 3", ps1 = "11:39 $ " },
+    }
 
-        assert(vim.wait(1000, function()
-            local lines = vim.api.nvim_buf_get_lines(buf, 0, -1, false)
-            return #lines >= 5 and lines[5] ~= ""
-        end))
+    for _, case in ipairs(prompts) do
+        it(("folds on %s (%q)"):format(case.name, case.ps1), function()
+            local buf, chan = start_term_with_ps1(case.ps1)
+            local ok, err = pcall(assert_folds_around_prompt, buf, chan, case.ps1)
 
-        assert.is.equal(0, vim.fn.foldlevel(1))
-        assert.is.equal(1, vim.fn.foldlevel(2))
-        assert.is.equal(1, vim.fn.foldlevel(4))
-        assert.is.equal(0, vim.fn.foldlevel(5))
-    end)
+            pcall(vim.fn.jobstop, chan)
+            if vim.api.nvim_buf_is_valid(buf) then
+                vim.api.nvim_buf_delete(buf, { force = true })
+            end
+
+            assert(ok, err)
+        end)
+    end
 end)
