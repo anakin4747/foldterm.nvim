@@ -1,7 +1,7 @@
 local M = {}
 
 local prompt_patterns = {
-    "^[^%s]*[%$#%%] ",
+    "^.*[%$#%%] ",
 }
 
 local function is_prompt(line)
