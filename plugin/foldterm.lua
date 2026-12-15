@@ -15,8 +15,9 @@ vim.api.nvim_create_autocmd('TermOpen', {
     group = group,
 })
 
-vim.api.nvim_create_autocmd('TermEnter', {
-    desc = 'foldterm TermEnter autocmd for opening folds',
+vim.api.nvim_create_autocmd('BufEnter', {
+    desc = 'foldterm BufEnter autocmd for opening folds in terminal buffers',
+    pattern = 'term://*',
     callback = function()
         open_folds()
     end,

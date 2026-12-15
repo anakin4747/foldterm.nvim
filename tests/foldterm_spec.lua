@@ -120,18 +120,23 @@ describe("foldterm", function()
         assert(ok, err)
     end)
 
-    it("opens folds on TermEnter", function()
+    it("opens folds on BufEnter for terminal buffers", function()
         local buf, chan, folded_lnum = make_foldable_term()
+        local other = vim.api.nvim_create_buf(false, true)
         local ok, err = pcall(function()
             vim.cmd("normal! zM")
             assert.are_not.equal(-1, vim.fn.foldclosed(folded_lnum))
 
-            vim.api.nvim_exec_autocmds("TermEnter", { buffer = buf })
+            vim.api.nvim_set_current_buf(other)
+            vim.api.nvim_set_current_buf(buf)
 
             assert.are.equal(-1, vim.fn.foldclosed(folded_lnum))
         end)
 
         pcall(vim.fn.jobstop, chan)
+        if vim.api.nvim_buf_is_valid(other) then
+            vim.api.nvim_buf_delete(other, { force = true })
+        end
         if vim.api.nvim_buf_is_valid(buf) then
             vim.api.nvim_buf_delete(buf, { force = true })
         end
