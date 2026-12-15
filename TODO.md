@@ -27,3 +27,11 @@ foldterm folds in ...
 ---
 
 `set statuscolumn=%{foldlevel(v:lnum)}\ `
+
+---
+
+cold start timing tests
+
+warmed up timing tests
+
+but maybe start with just implementing it and only fix it if its actually slow
