@@ -35,3 +35,28 @@ cold start timing tests
 warmed up timing tests
 
 but maybe start with just implementing it and only fix it if its actually slow
+
+---
+
+@./scripts/cqfd init > /dev/null
+should not match a prompt
+
+---
+
+```
+SUCCESS foldterm folds on default bash prompt ("$ ")
+SUCCESS foldterm folds on root prompt ("# ")
+SUCCESS foldterm folds on docker prompt ("root@b0c1d2e3f4a5:/# ")
+SUCCESS foldterm folds on podman prompt ("root@f1e2d3c4b5a6:/workdir# ")
+SUCCESS foldterm folds on bash user@host prompt ("user@host:~$ ")
+SUCCESS foldterm folds on sh prompt ("sh-5.2$ ")
+SUCCESS foldterm folds on busybox sh root prompt ("sh-5.1# ")
+SUCCESS foldterm folds on zsh prompt ("host% ")
+SUCCESS foldterm folds on zsh root prompt ("host# ")
+SUCCESS foldterm folds on zsh-grml prompt ("user@host% ")
+SUCCESS foldterm folds on my typical prompt 1 ("main 14:31 $ ")
+SUCCESS foldterm folds on my typical prompt 2 ("master 12:21 $ ")
+SUCCESS foldterm folds on my typical prompt 3 ("11:39 $ ")
+```
+
+Should not match as a prompt because the prompt is in double quotes

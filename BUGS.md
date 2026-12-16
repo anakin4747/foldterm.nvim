@@ -62,3 +62,7 @@ c                          |~
 r                          |~
 master 14:15 $             |~
 ```
+
+---
+
+maybe it shouldn't be BufEnter maybe just not fold on TUIs naturally
