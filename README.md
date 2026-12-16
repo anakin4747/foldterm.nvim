@@ -29,7 +29,7 @@ See relevant Vim help pages:
 
 Neovim with the following patch applied to allow folding in the terminal:
 
-    .cqfd/docker/neovim-patches/0001-feat-terminal-enable-folding-in-the-terminal-emulato.patch
+[.cqfd/docker/neovim-patches/0001-feat-terminal-enable-folding-in-the-terminal-emulato.patch](.cqfd/docker/neovim-patches/0001-feat-terminal-enable-folding-in-the-terminal-emulato.patch)
 
 This is currently tracked upstream with:
 
