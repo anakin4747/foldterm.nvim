@@ -60,3 +60,17 @@ SUCCESS foldterm folds on my typical prompt 3 ("11:39 $ ")
 ```
 
 Should not match as a prompt because the prompt is in double quotes
+
+---
+
+
+This shouldn't be treated as the prompt
+
+    Enumerating objects: 40, done.
+    Counting objects: 100% (40/40), done.
+    Delta compression using up to 8 threads
+    Compressing objects: 100% (28/28), done.
+    Writing objects: 100% (32/32), 5.22 KiB | 5.22 MiB/s, done.
+    Total 32 (delta 14), reused 0 (delta 0), pack-reused 0 (from 0)
+    remote: Resolving deltas: 100% (14/14), completed with 3 local objects.
+
