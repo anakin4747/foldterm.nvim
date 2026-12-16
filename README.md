@@ -16,4 +16,6 @@ This is currently tracked upstream with:
 
 ## screenshot
 
-
+<p align="center">
+    <img width="600" alt="foldterm_screenshot" src="https://github.com/user-attachments/assets/262cd8f1-55d9-41ce-8ca0-1a77d50c4bbd" />
+</p>
