@@ -12,7 +12,16 @@ local function is_prompt(line)
         elseif char == "'" and not in_double_quote then
             in_single_quote = not in_single_quote
         elseif not in_double_quote and not in_single_quote then
-            if (char == "$" or char == "#" or char == "%") and line:sub(i + 1, i + 1) == " " then
+            if (char == "$" or char == "%" or char == "#") and line:sub(i + 1, i + 1) == " " then
+                if i == 1 and char == "#" then
+                    local rest = line:sub(i + 2)
+                    if rest:match("^%s*$") then
+                        return true
+                    end
+                    if rest:match("^@") then
+                        return false
+                    end
+                end
                 return true
             end
         end
