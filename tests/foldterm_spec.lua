@@ -173,4 +173,38 @@ describe("foldterm", function()
             assert(ok, err)
         end)
     end
+
+    describe("does not treat quoted/output lines as prompts", function()
+        local foldterm = require("foldterm")
+
+        local cases = {
+            "@./scripts/cqfd init > /dev/null",
+            'SUCCESS foldterm folds on default bash prompt ("$ ")',
+            'SUCCESS foldterm folds on root prompt ("# ")',
+            'SUCCESS foldterm folds on docker prompt ("root@b0c1d2e3f4a5:/# ")',
+            'SUCCESS foldterm folds on podman prompt ("root@f1e2d3c4b5a6:/workdir# ")',
+            'SUCCESS foldterm folds on bash user@host prompt ("user@host:~$ ")',
+            'SUCCESS foldterm folds on sh prompt ("sh-5.2$ ")',
+            'SUCCESS foldterm folds on busybox sh root prompt ("sh-5.1# ")',
+            'SUCCESS foldterm folds on zsh prompt ("host% ")',
+            'SUCCESS foldterm folds on zsh root prompt ("host# ")',
+            'SUCCESS foldterm folds on zsh-grml prompt ("user@host% ")',
+            'SUCCESS foldterm folds on my typical prompt 1 ("main 14:31 $ ")',
+            'SUCCESS foldterm folds on my typical prompt 2 ("master 12:21 $ ")',
+            'SUCCESS foldterm folds on my typical prompt 3 ("11:39 $ ")',
+        }
+
+        for _, line in ipairs(cases) do
+            it(("does not match %q"):format(line), function()
+                local buf = vim.api.nvim_create_buf(false, true)
+                vim.api.nvim_set_current_buf(buf)
+                vim.api.nvim_buf_set_lines(buf, 0, -1, false, { line })
+                vim.v.lnum = 1
+
+                assert.are.equal(1, foldterm.foldexpr())
+
+                vim.api.nvim_buf_delete(buf, { force = true })
+            end)
+        end
+    end)
 end)
