@@ -66,3 +66,35 @@ master 14:15 $             |~
 ---
 
 maybe it shouldn't be BufEnter maybe just not fold on TUIs naturally
+
+---
+
+
+```sh,unfolded
+$ cd src
+
+
+
+
+
+
+~
+~
+~
+~
+~
+~
+~
+```
+
+```sh,folded
+$ cd src
++-- 6 lines: ·······································
+~
+~
+~
+~
+~
+~
+~
+```
